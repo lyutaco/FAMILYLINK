@@ -1,0 +1,2 @@
+[functions.family-api]
+verify_jwt = false

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f2">
+    <meta name="description" content="Create a private family tree and keep your family details together with FamilyLink.">
+    <title>FamilyLink — Your family, connected</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <section class="access-screen" id="access-screen" aria-labelledby="access-title">
+      <div class="access-card">
+        <a class="brand access-brand" href="#" aria-label="FamilyLink home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 26.4s-9.2-5.3-9.2-12a5.2 5.2 0 0 1 9.2-3.3 5.2 5.2 0 0 1 9.2 3.3c0 6.7-9.2 12-9.2 12Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11.1v10.6m-5.1-5.3h10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span>family<span class="brand-light">link</span></span>
+        </a>
+        <button class="language-button access-language" id="access-language-toggle" type="button">Kiswahili</button>
+        <span class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="familyAccess">FAMILY ACCESS</span></span>
+        <h1 id="access-title" data-i18n="accessTitle">Welcome to your family space</h1>
+        <p data-i18n="accessSubtitle">Enter your family passcode to continue.</p>
+        <form id="access-form">
+          <label for="access-code" data-i18n="accessLabel">Family passcode</label>
+          <input id="access-code" name="passcode" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required>
+          <p class="form-error" id="access-error" role="alert" data-i18n="accessError" hidden>That passcode doesn’t match. Please try again.</p>
+          <button class="primary-button" type="submit"><span data-i18n="accessContinue">Continue</span> <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="access-warning" data-i18n="accessWarning">This shared passcode is only a basic entry screen. It does not securely protect information on a public website.</p>
+      </div>
+    </section>
+    <div class="app-shell" id="app-shell" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="FamilyLink home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 26.4s-9.2-5.3-9.2-12a5.2 5.2 0 0 1 9.2-3.3 5.2 5.2 0 0 1 9.2 3.3c0 6.7-9.2 12-9.2 12Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 11.1v10.6m-5.1-5.3h10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>family<span class="brand-light">link</span></span>
+        </a>
+        <div class="topbar-right">
+          <button class="language-button" id="language-toggle" type="button" aria-label="Change language">Kiswahili</button>
+          <span class="privacy-indicator"><span class="privacy-dot"></span> <span id="privacy-state" data-i18n="privateLocal">Private on this device</span></span>
+          <button class="text-button" id="start-over-button" type="button" hidden>Start over</button>
+        </div>
+      </header>
+
+      <main id="app">
+        <section class="welcome-layout" id="welcome-screen">
+          <div class="welcome-copy">
+            <span class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="heroEyebrow">YOUR FAMILY, CONNECTED</span></span>
+            <h1><span data-i18n="heroHeadline">Every family has a story.</span><br><span data-i18n="heroHeadlineAccent">Start with yours.</span></h1>
+            <p class="welcome-description" data-i18n="heroDescription">Bring your family roots together in one simple place. Tell us a little about yourself and we’ll map the connections you know.</p>
+            <div class="welcome-note">
+              <span class="note-icon" aria-hidden="true">✦</span>
+              <p><strong data-i18n="firstStep">A small first step.</strong><br><span data-i18n="firstStepText">Your family tree starts with you and the relationships you share.</span></p>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <span class="art-sun"></span>
+              <span class="art-orbit orbit-one"></span>
+              <span class="art-orbit orbit-two"></span>
+              <span class="art-node art-node-top"><span>♡</span></span>
+              <span class="art-node art-node-left"><span>✿</span></span>
+              <span class="art-node art-node-right"><span>✦</span></span>
+              <span class="art-node art-node-bottom"><span>⌂</span></span>
+              <span class="art-connector connector-one"></span>
+              <span class="art-connector connector-two"></span>
+              <span class="art-connector connector-three"></span>
+              <span class="art-connector connector-four"></span>
+            </div>
+          </div>
+
+          <section class="form-card" aria-labelledby="form-title">
+            <div class="form-heading">
+              <span class="step-label"><span data-i18n="profileStep">YOUR FAMILY PROFILE</span> <span>·</span> 1 OF 1</span>
+              <h2 id="form-title" data-i18n="formTitle">Let’s get to know you</h2>
+              <p data-i18n="formSubtitle">Start with the details you’re comfortable sharing.</p>
+            </div>
+            <form id="profile-form">
+              <div class="field">
+                <label for="name"><span data-i18n="yourName">Your name</span> <span class="required-mark">*</span></label>
+                <input id="name" name="name" type="text" placeholder="e.g. Alex Morgan" autocomplete="name" maxlength="80" required>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="age"><span data-i18n="yourAge">Your age</span> <span class="required-mark">*</span></label>
+                  <input id="age" name="age" type="number" placeholder="e.g. 28" min="0" max="120" inputmode="numeric" required>
+                </div>
+                <div class="field">
+                  <label for="location"><span data-i18n="whereAreYou">Where are you?</span> <span class="optional-mark" data-i18n="optional">OPTIONAL</span></label>
+                  <input id="location" name="location" type="text" placeholder="City or region" autocomplete="address-level2" maxlength="100">
+                </div>
+              </div>
+              <div class="form-divider"><span data-i18n="yourParents">YOUR PARENTS</span></div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="father" data-i18n="fatherName">Father’s name</label>
+                  <input id="father" name="father" type="text" placeholder="Add a name" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="mother" data-i18n="motherName">Mother’s name</label>
+                  <input id="mother" name="mother" type="text" placeholder="Add a name" maxlength="80">
+                </div>
+              </div>
+              <div class="field">
+                <label for="sibling-count" data-i18n="siblingQuestion">How many siblings do you have?</label>
+                <select id="sibling-count" name="siblingCount">
+                  <option value="0">I’m an only child</option>
+                  <option value="1">1 sibling</option>
+                  <option value="2">2 siblings</option>
+                  <option value="3">3 siblings</option>
+                  <option value="4">4 siblings</option>
+                  <option value="5">5 siblings</option>
+                  <option value="6">6 siblings</option>
+                  <option value="7">7 siblings</option>
+                  <option value="8">8 siblings</option>
+                  <option value="9">9 siblings</option>
+                  <option value="10">10 siblings</option>
+                </select>
+              </div>
+              <div id="sibling-fields" class="sibling-fields" aria-live="polite"></div>
+              <div class="field">
+                <label for="phone" data-i18n="mobileNumber">Mobile number for family texts</label>
+                <input id="phone" name="phone" type="tel" placeholder="+254 7xx xxx xxx" autocomplete="tel" maxlength="24">
+              </div>
+              <label class="consent-row" for="sms-consent">
+                <input id="sms-consent" name="smsConsent" type="checkbox">
+                <span data-i18n="smsConsent">I agree to receive family event texts on this number. I can opt out anytime.</span>
+              </label>
+              <div class="field">
+                <label for="profile-photo" data-i18n="profilePicture">Your profile picture</label>
+                <input id="profile-photo" name="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <p class="upload-note" data-i18n="photoNote">Use JPG, PNG, or WebP. Get permission before uploading other people’s photos.</p>
+              <div class="privacy-note">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="localStorageNote">This preview saves details on this device only. Location is optional and never detected automatically.</span>
+              </div>
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+              <button class="primary-button" type="submit">Create my family tree <span aria-hidden="true">↗</span></button>
+              <p class="form-footnote" data-i18n="formFootnote">You can edit your details anytime on this device.</p>
+            </form>
+          </section>
+        </section>
+
+        <section class="dashboard" id="dashboard-screen" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="yourFamilySpace">YOUR FAMILY SPACE</span></span>
+              <h1 id="greeting">Welcome to your family space</h1>
+              <p class="dashboard-subtitle" data-i18n="dashboardSubtitle">A little closer to the people who make you, you.</p>
+            </div>
+            <button class="edit-button" id="edit-profile-button" type="button"><span aria-hidden="true">✎</span> <span data-i18n="editDetails">Edit details</span></button>
+          </div>
+
+          <p id="app-status" class="notification-status" role="status" hidden></p>
+          <div class="summary-grid" id="summary-grid"></div>
+
+          <section class="tree-card" aria-labelledby="tree-title">
+            <div class="tree-card-heading">
+              <div>
+                <span class="section-kicker" data-i18n="treeEyebrow">WHERE YOUR STORY BEGINS</span>
+                <h2 id="tree-title" data-i18n="treeTitle">Your family tree</h2>
+                <p data-i18n="treeDescription">Built from the family connections you shared.</p>
+              </div>
+              <span class="tree-badge"><span aria-hidden="true">✦</span> <span data-i18n="yourRoots">Your roots</span></span>
+            </div>
+            <div class="tree-canvas" id="family-tree" aria-live="polite"></div>
+          </section>
+
+          <div class="dashboard-bottom">
+            <section class="details-card" aria-labelledby="details-title">
+              <div class="card-title-row">
+                <div>
+                  <span class="section-kicker" data-i18n="justForYou">JUST FOR YOU</span>
+                  <h2 id="details-title" data-i18n="yourDetails">Your details</h2>
+                </div>
+                <span class="detail-avatar" id="detail-avatar" aria-hidden="true"></span>
+              </div>
+              <dl class="details-list" id="details-list"></dl>
+            </section>
+            <aside class="next-card">
+              <span class="next-icon" aria-hidden="true">✿</span>
+              <span class="section-kicker" data-i18n="growStory">GROW YOUR STORY</span>
+              <h2 data-i18n="moreThanTree">Family is more than a tree.</h2>
+              <p data-i18n="growStoryText">Add names as you learn them. Each detail helps make your family story a little more complete.</p>
+              <button class="secondary-button" id="add-sibling-button" type="button"><span data-i18n="updateDetails">Update family details</span> <span aria-hidden="true">→</span></button>
+            </aside>
+          </div>
+          <div class="family-tools">
+            <section class="details-card tool-card" aria-labelledby="calendar-title">
+              <div class="tool-heading">
+                <div><span class="section-kicker" data-i18n="upcoming">STAY IN THE LOOP</span><h2 id="calendar-title" data-i18n="familyCalendar">Family calendar</h2></div>
+                <button class="secondary-button" id="enable-notifications" type="button" data-i18n="enableAlerts">Enable browser alerts</button>
+              </div>
+              <p class="tool-note" data-i18n="calendarNote">Browser alerts only work on this device while the app is open. SMS alerts need an online service setup.</p>
+              <form id="event-form" class="event-form">
+                <div class="field">
+                  <label for="event-title" data-i18n="eventName">Event name</label>
+                  <input id="event-title" name="title" type="text" maxlength="100" required placeholder="Birthday, wedding, reunion…">
+                </div>
+                <div class="field-row">
+                  <div class="field"><label for="event-date" data-i18n="eventDate">Date</label><input id="event-date" name="date" type="date" required></div>
+                  <div class="field"><label for="event-time" data-i18n="eventTime">Time</label><input id="event-time" name="time" type="time" value="09:00" required></div>
+                </div>
+                <button class="primary-button" type="submit" data-i18n="addEvent">Add family event</button>
+              </form>
+              <div id="event-list" class="event-list" aria-live="polite"></div>
+            </section>
+
+            <section class="details-card tool-card" aria-labelledby="messages-title">
+              <div class="tool-heading">
+                <div><span class="section-kicker" data-i18n="keepInTouch">KEEP IN TOUCH</span><h2 id="messages-title" data-i18n="familyMessages">Family messages</h2></div>
+                <span class="message-status" data-i18n="smsNotConnected">SMS not connected</span>
+              </div>
+              <p class="tool-note" data-i18n="messageNote">Messages below are saved as drafts on this device; no text is sent until an SMS provider is configured.</p>
+              <form id="message-form" class="event-form">
+                <div class="field">
+                  <label for="message-recipient" data-i18n="recipientNumber">Recipient mobile number</label>
+                  <input id="message-recipient" name="recipient" type="tel" placeholder="+254 7xx xxx xxx" maxlength="24">
+                </div>
+                <div class="field">
+                  <label for="message-body" data-i18n="messageText">Message</label>
+                  <textarea id="message-body" name="body" maxlength="500" rows="3" required></textarea>
+                </div>
+                <div class="field">
+                  <label for="message-send-at" data-i18n="sendAt">Schedule for (Africa/Nairobi)</label>
+                  <input id="message-send-at" name="sendAt" type="datetime-local" required>
+                </div>
+                <label class="consent-row" for="recipient-consent">
+                  <input id="recipient-consent" name="recipientConsent" type="checkbox" required>
+                  <span data-i18n="recipientConsent">I confirm this recipient agreed to receive family texts.</span>
+                </label>
+                <button class="primary-button" type="submit" data-i18n="queueMessage">Save scheduled message</button>
+              </form>
+              <div id="message-list" class="event-list" aria-live="polite"></div>
+            </section>
+            <section class="details-card tool-card chat-card" aria-labelledby="chat-title">
+              <div class="tool-heading">
+                <div><span class="section-kicker" data-i18n="chatEyebrow">TALK TOGETHER</span><h2 id="chat-title" data-i18n="chatTitle">Family chat</h2></div>
+                <span class="message-status" id="chat-status" data-i18n="chatOffline">Online chat not connected</span>
+              </div>
+              <p class="tool-note" data-i18n="chatNote">This preview saves chat on this device only. Connect Supabase to share messages online with family members.</p>
+              <div id="chat-list" class="chat-list" role="log" aria-live="polite"></div>
+              <form id="chat-form" class="chat-form">
+                <label class="sr-only" for="chat-message" data-i18n="chatPlaceholder">Write a message to your family…</label>
+                <textarea id="chat-message" name="message" rows="2" maxlength="1000" required placeholder="Write a message to your family…"></textarea>
+                <button class="primary-button" type="submit" data-i18n="sendChat">Send message</button>
+              </form>
+            </section>
+          </div>
+          <p class="storage-footnote"><span aria-hidden="true">◈</span> <span data-i18n="localOnlyFootnote">Saved only on this device. Cross-device sharing and SMS delivery need backend setup.</span></p>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <span data-i18n="privateMessage">FamilyLink ♡ made for the people who matter</span>
+        <span id="sync-status" data-i18n="footerLine">Local preview · shared online sync not configured</span>
+      </footer>
+    </div>
+    <script src="supabase-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
