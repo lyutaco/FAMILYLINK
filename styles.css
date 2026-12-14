@@ -45,8 +45,11 @@ button { cursor: pointer; }
 .access-card > p { color: #78857c; font-size: 13px; line-height: 1.7; }
 .access-card form { margin-top: 21px; }
 .access-card label { display: block; margin-bottom: 7px; color: #45554b; font-size: 11px; font-weight: 700; }
-.access-card input { width: 100%; height: 45px; margin-bottom: 13px; padding: 0 12px; border: 1px solid #e3e8e1; border-radius: 6px; outline: 0; font-size: 16px; letter-spacing: 5px; }
+.access-card input { width: 100%; height: 45px; margin-bottom: 13px; padding: 0 12px; border: 1px solid #e3e8e1; border-radius: 6px; outline: 0; font-size: 14px; }
 .access-card input:focus { border-color: #78a187; box-shadow: 0 0 0 3px #eaf2eb; }
+#access-code { letter-spacing: 5px; }
+.access-card .primary-button { width: 100%; }
+.account-create-button { width: 100%; justify-content: center; margin-top: 9px; }
 .access-warning { margin: 16px 0 0 !important; color: #9a8066 !important; font-size: 10px !important; }
 .language-button { padding: 7px 10px; border: 1px solid #dce5dc; border-radius: 5px; background: #fff; color: var(--green); font-size: 10px; font-weight: 700; }
 
@@ -77,6 +80,7 @@ button { cursor: pointer; }
 .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; color: var(--green); }
 .brand-mark svg { width: 100%; }
 .topbar-right { display: flex; align-items: center; gap: 24px; }
+.account-email { max-width: 190px; overflow: hidden; color: #748278; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .privacy-indicator { display: flex; align-items: center; gap: 8px; color: #63726a; font-size: 12px; }
 .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: #64a47e; box-shadow: 0 0 0 3px #e4efe5; }
 .text-button { padding: 8px 0; border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 700; }
@@ -287,6 +291,17 @@ h1, h2, p { margin-top: 0; }
 .profile-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .person-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .notification-status { margin-top: 9px; color: #718174; font-size: 10px; }
+.admin-panel { margin: 0 0 16px; }
+.member-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.member-count, .member-status { display: inline-flex; align-items: center; padding: 6px 9px; border-radius: 20px; font-size: 9px; font-weight: 700; }
+.active-count, .member-status.is-active { background: #eaf4ea; color: #3e7651; }
+.dormant-count, .member-status.is-dormant { background: #f3efe3; color: #967f4e; }
+.member-list { display: grid; gap: 8px; }
+.member-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid #e8ece6; border-radius: 7px; background: #fcfdfb; }
+.member-main, .member-activity { display: grid; gap: 5px; min-width: 0; }
+.member-main strong { overflow: hidden; color: #405248; font-size: 11px; text-overflow: ellipsis; }
+.member-main small, .member-activity small { color: #919b93; font-size: 9px; }
+.member-activity { justify-items: end; flex: 0 0 auto; }
 
 .site-footer { display: flex; justify-content: space-between; padding: 19px 0 24px; border-top: 1px solid rgba(32, 62, 47, .09); color: #9aa49c; font-size: 10px; }
 .site-footer span:first-child span { color: #8eaa91; }
@@ -299,6 +314,8 @@ h1, h2, p { margin-top: 0; }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 36px, 560px); }
   .topbar { height: 68px; }
+  .topbar-right { gap: 9px; }
+  .account-email { display: none; }
   .welcome-layout { grid-template-columns: 1fr; gap: 27px; padding: 37px 0 44px; }
   .welcome-copy { min-height: 300px; padding-top: 10px; }
   .welcome-copy h1 { font-size: 39px; }
@@ -333,6 +350,8 @@ h1, h2, p { margin-top: 0; }
   .form-card { padding-right: 17px; padding-left: 17px; }
   .dashboard-heading { display: block; }
   .dashboard-heading h1 { font-size: 28px; }
+  .member-row { align-items: flex-start; }
+  .member-activity { max-width: 50%; text-align: right; }
   .edit-button { margin-top: 14px; }
   .summary-grid { grid-template-columns: 1fr; }
   .summary-card { align-items: center; padding: 11px 13px; }

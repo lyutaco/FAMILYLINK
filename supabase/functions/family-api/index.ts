@@ -1,7 +1,8 @@
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-const familyPasscode = Deno.env.get("FAMILY_PASSCODE");
+const ownerEmail = Deno.env.get("FAMILY_OWNER_EMAIL")?.trim().toLowerCase();
 const allowedOrigin = Deno.env.get("FAMILYLINK_ALLOWED_ORIGIN");
+const supabaseConfigKey = Deno.env.get("SUPABASE_ANON_KEY");
 
 function response(body: unknown, status = 200, origin = "*") {
   return new Response(JSON.stringify(body), {
@@ -35,18 +36,28 @@ async function adminRequest(path: string, init: RequestInit = {}) {
   return result.status === 204 ? null : await result.json();
 }
 
-async function ipHash(ip: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function secureCompare(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+async function getAuthenticatedUser(token: string): Promise<{
+  id: string;
+  email: string;
+  email_confirmed_at?: string | null;
+} | null> {
+  if (!supabaseUrl || !supabaseConfigKey) {
+    throw new Error("Supabase authentication is not configured.");
   }
-  return difference === 0;
+  const result = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: {
+      "apikey": supabaseConfigKey,
+      "Authorization": `Bearer ${token}`
+    }
+  });
+  if (!result.ok) return null;
+  const user = await result.json();
+  if (typeof user.id !== "string" || typeof user.email !== "string") return null;
+  return {
+    id: user.id,
+    email: user.email,
+    email_confirmed_at: typeof user.email_confirmed_at === "string" ? user.email_confirmed_at : null
+  };
 }
 
 Deno.serve(async (request) => {
@@ -67,7 +78,7 @@ Deno.serve(async (request) => {
     });
   }
   if (request.method !== "POST") return response({ error: "Method not allowed." }, 405, responseOrigin);
-  if (!familyPasscode || !supabaseUrl || !serviceRoleKey) {
+  if (!supabaseUrl || !serviceRoleKey || !supabaseConfigKey || !ownerEmail) {
     return response({ error: "Family API is not configured." }, 503, responseOrigin);
   }
 
@@ -77,27 +88,42 @@ Deno.serve(async (request) => {
   } catch {
     return response({ error: "Request body must be valid JSON." }, 400, responseOrigin);
   }
-  const passcode = typeof body.passcode === "string" ? body.passcode : "";
-  const ip = (request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown").split(",")[0].trim();
-  const hashedIp = await ipHash(ip);
-
   try {
-    const blocked = await adminRequest("rpc/is_family_ip_blocked", {
-      method: "POST",
-      body: JSON.stringify({ p_ip_hash: hashedIp })
-    });
-    if (blocked === true) return response({ error: "Too many attempts. Try again in 30 minutes." }, 429, responseOrigin);
-    if (!secureCompare(passcode, familyPasscode)) {
-      await adminRequest("rpc/record_family_passcode_failure", {
-        method: "POST",
-        body: JSON.stringify({ p_ip_hash: hashedIp })
-      });
-      return response({ error: "Incorrect family passcode." }, 401, responseOrigin);
+    const authorization = request.headers.get("authorization") || "";
+    const tokenMatch = /^Bearer\s+(.+)$/i.exec(authorization);
+    if (!tokenMatch) return response({ error: "Sign in to continue." }, 401, responseOrigin);
+    const user = await getAuthenticatedUser(tokenMatch[1]);
+    if (!user) {
+      return response({ error: "Your session is invalid or expired. Please sign in again." }, 401, responseOrigin);
     }
+    if (!user.email_confirmed_at) {
+      return response({ error: "Confirm your email address before using FamilyLink." }, 403, responseOrigin);
+    }
+    const email = user.email.trim().toLowerCase();
+    const role = email === ownerEmail ? "owner" : "member";
+    const members = await adminRequest("family_members?on_conflict=user_id", {
+      method: "POST",
+      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify({
+        user_id: user.id,
+        email,
+        role,
+        last_seen_at: new Date().toISOString()
+      })
+    });
+    const member = members[0];
 
     switch (body.action) {
-      case "verify":
-        return response({ ok: true }, 200, responseOrigin);
+      case "account_profile":
+      case "activity_ping":
+        return response({ member }, 200, responseOrigin);
+      case "admin_users_list": {
+        if (member.role !== "owner") return response({ error: "Owner access is required." }, 403, responseOrigin);
+        const allMembers = await adminRequest(
+          "family_members?select=user_id,email,role,created_at,last_seen_at&order=last_seen_at.desc"
+        );
+        return response({ members: allMembers }, 200, responseOrigin);
+      }
       case "chat_list": {
         const messages = await adminRequest("family_chat_messages?select=id,sender,body,created_at&order=created_at.desc&limit=100");
         return response({ messages }, 200, responseOrigin);

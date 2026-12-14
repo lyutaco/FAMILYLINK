@@ -1,3 +1,11 @@
+create table if not exists public.family_members (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  role text not null default 'member' check (role in ('owner', 'member')),
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
 create table if not exists public.family_chat_messages (
   id bigint generated always as identity primary key,
   sender text not null check (char_length(sender) between 1 and 80),
@@ -22,13 +30,16 @@ create table if not exists public.family_api_rate_limits (
   blocked_until timestamptz
 );
 
+alter table public.family_members enable row level security;
 alter table public.family_chat_messages enable row level security;
 alter table public.family_scheduled_messages enable row level security;
 alter table public.family_api_rate_limits enable row level security;
 
+revoke all on public.family_members from anon, authenticated;
 revoke all on public.family_chat_messages from anon, authenticated;
 revoke all on public.family_scheduled_messages from anon, authenticated;
 revoke all on public.family_api_rate_limits from anon, authenticated;
+grant select, insert, update on public.family_members to service_role;
 grant select, insert on public.family_chat_messages to service_role;
 grant select, insert, update, delete on public.family_scheduled_messages to service_role;
 grant select, insert, update on public.family_api_rate_limits to service_role;

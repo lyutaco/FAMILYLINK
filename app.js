@@ -8,12 +8,26 @@
     unlocked: "familylink.unlocked.v1",
     notified: "familylink.notified.v1"
   };
+  const authStorageKey = "familylink.auth.v1";
+  const localDataKeys = ["profile", "events", "messages", "chat", "notified"];
+  const originalKeys = { ...keys };
+  const dormantAfterMs = 14 * 24 * 60 * 60 * 1000;
   const copy = {
     en: {
-      familyAccess: "FAMILY ACCESS", accessTitle: "Welcome to your family space", accessSubtitle: "Enter your family passcode to continue.",
+      familyAccess: "FAMILY ACCESS", accessTitle: "Welcome to your family space", accessSubtitle: "Sign in to your family account.",
+      accountEmail: "Email address", accountPassword: "Password", signIn: "Sign in", createAccount: "Create account",
+      signOut: "Sign out", accountCreated: "Account created. Check your email to confirm it, then sign in.",
+      signInError: "Unable to sign in. Check your email and password.", ownerConsole: "OWNER CONSOLE",
+      cloudAccessWarning: "Create an individual account. The designated owner account has superuser access; other accounts are family members.",
+      manageMembers: "Family member accounts", ownerBadge: "Superuser · Owner",
+      memberStatusNote: "Members are active if they’ve used FamilyLink within the past 14 days; otherwise they’re dormant.",
+      activeMembers: "Active", dormantMembers: "Dormant", memberEmpty: "No member accounts have signed in yet.",
+      roleSuperuser: "Superuser · Owner", roleMember: "Family member", lastSeen: "Last active",
+      neverSeen: "No activity recorded", accountRequired: "Sign in to use FamilyLink online.",
+      localAccessSubtitle: "Enter your family passcode to continue.",
       accessLabel: "Family passcode", accessContinue: "Continue", accessWarning: "This shared passcode is only a basic entry screen. It does not securely protect information on a public website.",
       accessError: "That passcode doesn’t match. Please try again.", privateLocal: "Private on this device",
-      privateCloud: "Chat and schedules shared online", syncOnline: "Supabase sync connected",
+      privateCloud: "Accounts, chat, and schedules shared online", syncOnline: "Supabase sync connected",
       heroEyebrow: "YOUR FAMILY, CONNECTED", heroHeadline: "Every family has a story.", heroHeadlineAccent: "Start with yours.",
       heroDescription: "Bring your family roots together in one simple place. Tell us a little about yourself and we’ll map the connections you know.",
       firstStep: "A small first step.", firstStepText: "Your family tree starts with you and the relationships you share.",
@@ -59,7 +73,7 @@
       familyRecipientList: "Family recipients (comma-separated numbers)", recipientsConsent: "All listed recipients opted in to family texts.",
       saveRecipients: "Save recipients", recipientsSaved: "Recipients saved. SMS is still not connected.",
       pendingSetup: "Scheduled · SMS provider not configured", recipientMissing: "Recipient not added",
-      localOnlyFootnote: "Saved only on this device. Cross-device sharing and SMS delivery need backend setup.",
+      localOnlyFootnote: "Profiles and events stay on this device. Accounts, chat, and schedules sync online; SMS delivery still needs setup.",
       notificationGranted: "Browser alerts are enabled on this device.", notificationDenied: "Browser notifications were not allowed.",
       notificationUnsupported: "This browser does not support notifications.", eventAlert: "Family event coming up",
       startOver: "Start over", startOverConfirm: "Start over and remove the family profile saved on this device?",
@@ -75,10 +89,21 @@
       editProfile: "Edit family details"
     },
     sw: {
-      familyAccess: "UFIKIAJI WA FAMILIA", accessTitle: "Karibu kwenye nafasi ya familia yenu", accessSubtitle: "Weka nambari ya siri ya familia ili kuendelea.",
+      familyAccess: "UFIKIAJI WA FAMILIA", accessTitle: "Karibu kwenye nafasi ya familia yenu", accessSubtitle: "Ingia kwenye akaunti yako ya familia.",
+      accountEmail: "Barua pepe", accountPassword: "Nenosiri", signIn: "Ingia", createAccount: "Fungua akaunti",
+      signOut: "Toka", accountCreated: "Akaunti imeundwa. Angalia barua pepe kuthibitisha, kisha uingie.",
+      signInError: "Imeshindikana kuingia. Kagua barua pepe na nenosiri.",
+      cloudAccessWarning: "Fungua akaunti binafsi. Akaunti iliyoteuliwa kuwa mmiliki ina mamlaka ya juu; akaunti nyingine ni za wanafamilia.",
+      ownerConsole: "DASHIBODI YA MMILIKI", manageMembers: "Akaunti za wanafamilia",
+      ownerBadge: "Msimamizi mkuu · Mmiliki",
+      memberStatusNote: "Mwanachama huwa hai akitumia FamilyLink ndani ya siku 14; la sivyo huainishwa kama aliyelala.",
+      activeMembers: "Hai", dormantMembers: "Wamelala", memberEmpty: "Hakuna akaunti ya mwanafamilia iliyoingia bado.",
+      roleSuperuser: "Msimamizi mkuu · Mmiliki", roleMember: "Mwanafamilia", lastSeen: "Mara ya mwisho",
+      neverSeen: "Hakuna shughuli iliyorekodiwa", accountRequired: "Ingia kutumia FamilyLink mtandaoni.",
+      localAccessSubtitle: "Weka nambari ya siri ya familia ili kuendelea.",
       accessLabel: "Nambari ya siri ya familia", accessContinue: "Endelea", accessWarning: "Nambari hii ya pamoja ni kizuizi cha msingi tu. Hailindi taarifa kwa usalama kwenye tovuti ya umma.",
       accessError: "Nambari hiyo si sahihi. Tafadhali jaribu tena.", privateLocal: "Faragha kwenye kifaa hiki",
-      privateCloud: "Gumzo na ratiba zimeshirikiwa mtandaoni", syncOnline: "Usawazishaji wa Supabase umeunganishwa",
+      privateCloud: "Akaunti, gumzo na ratiba zimeshirikiwa mtandaoni", syncOnline: "Usawazishaji wa Supabase umeunganishwa",
       heroEyebrow: "FAMILIA YENU, PAMOJA", heroHeadline: "Kila familia ina hadithi.", heroHeadlineAccent: "Anza na yako.",
       heroDescription: "Kusanya mizizi ya familia yenu mahali pamoja. Tuambie machache kukuhusu ili tuonyeshe uhusiano unaoujua.",
       firstStep: "Hatua ndogo ya kwanza.", firstStepText: "Mti wa familia yako unaanza na wewe na mahusiano yako.",
@@ -124,7 +149,7 @@
       familyRecipientList: "Nambari za wanafamilia (tenganisha kwa koma)", recipientsConsent: "Wapokeaji wote wamekubali kupokea ujumbe wa familia.",
       saveRecipients: "Hifadhi wapokeaji", recipientsSaved: "Wapokeaji wamehifadhiwa. SMS bado haijaunganishwa.",
       pendingSetup: "Umepangwa · huduma ya SMS haijaunganishwa", recipientMissing: "Mpokeaji hajaongezwa",
-      localOnlyFootnote: "Imehifadhiwa kwenye kifaa hiki pekee. Kushiriki vifaa tofauti na kutuma SMS kunahitaji usanidi wa seva.",
+      localOnlyFootnote: "Wasifu na matukio hubaki kwenye kifaa hiki. Akaunti, gumzo na ratiba husawazishwa mtandaoni; SMS bado inahitaji usanidi.",
       notificationGranted: "Arifa za kivinjari zimewashwa kwenye kifaa hiki.", notificationDenied: "Arifa za kivinjari hazikuruhusiwa.",
       notificationUnsupported: "Kivinjari hiki hakiungi mkono arifa.", eventAlert: "Tukio la familia linakaribia",
       startOver: "Anza upya", startOverConfirm: "Anza upya na uondoe wasifu wa familia uliohifadhiwa kwenye kifaa hiki?",
@@ -144,6 +169,11 @@
   const accessScreen = document.querySelector("#access-screen");
   const accessForm = document.querySelector("#access-form");
   const accessError = document.querySelector("#access-error");
+  const accessCloudFields = document.querySelector("#access-cloud-fields");
+  const accessLocalFields = document.querySelector("#access-local-fields");
+  const accountEmail = document.querySelector("#account-email");
+  const signOutButton = document.querySelector("#sign-out-button");
+  const adminPanel = document.querySelector("#admin-panel");
   const appShell = document.querySelector("#app-shell");
   const profileForm = document.querySelector("#profile-form");
   const welcomeScreen = document.querySelector("#welcome-screen");
@@ -169,6 +199,11 @@
   let cloudSchedule = null;
   let cloudSyncRunning = false;
   let cloudSyncTimer = null;
+  let memberActivityTimer = null;
+  let currentAuth = null;
+  let currentMember = null;
+  let cloudMembers = [];
+  let authRefreshPromise = null;
   let lastCloudError = "";
 
   function t(key, values) {
@@ -225,20 +260,150 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
 
-  async function familyApi(action, data, passcode) {
-    if (!supabaseReady) throw new Error("Supabase is not configured in supabase-config.js.");
-    const code = passcode || sessionStorage.getItem(keys.unlocked) || "";
-    const response = await fetch(`${supabaseUrl}/functions/v1/family-api`, {
+  function applyUserStorage(userId) {
+    localDataKeys.forEach((key) => {
+      keys[key] = `${originalKeys[key]}.${userId}`;
+    });
+  }
+
+  function migrateOwnerLocalData() {
+    if (!currentAuth || !currentAuth.user) return;
+    const migrationKey = `${authStorageKey}.owner-data-migrated.${currentAuth.user.id}`;
+    if (localStorage.getItem(migrationKey)) return;
+    localDataKeys.forEach((key) => {
+      const previousData = localStorage.getItem(originalKeys[key]);
+      if (previousData !== null && localStorage.getItem(keys[key]) === null) {
+        localStorage.setItem(keys[key], previousData);
+      }
+    });
+    localStorage.setItem(migrationKey, "1");
+  }
+
+  function restoreAuthSession() {
+    try {
+      const stored = localStorage.getItem(authStorageKey);
+      currentAuth = stored ? JSON.parse(stored) : null;
+      if (currentAuth && currentAuth.user && currentAuth.user.id) {
+        applyUserStorage(currentAuth.user.id);
+      }
+    } catch (error) {
+      currentAuth = null;
+      localStorage.removeItem(authStorageKey);
+    }
+  }
+
+  function saveAuthSession(session) {
+    currentAuth = {
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+      expires_at: session.expires_at || Math.floor(Date.now() / 1000) + Number(session.expires_in || 3600),
+      user: session.user
+    };
+    localStorage.setItem(authStorageKey, JSON.stringify(currentAuth));
+    applyUserStorage(currentAuth.user.id);
+  }
+
+  function clearAuthSession() {
+    localStorage.removeItem(authStorageKey);
+    currentAuth = null;
+    currentMember = null;
+    cloudMembers = [];
+    localDataKeys.forEach((key) => { keys[key] = originalKeys[key]; });
+  }
+
+  async function authRequest(path, body) {
+    const response = await fetch(`${supabaseUrl}/auth/v1/${path}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "apikey": supabaseConfig.anonKey
       },
-      body: JSON.stringify({ action, passcode: code, ...(data || {}) })
+      body: JSON.stringify(body)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.msg || result.message || result.error_description || result.error || t("signInError"));
+    }
+    return result;
+  }
+
+  async function refreshAuthSession() {
+    if (!currentAuth || !currentAuth.refresh_token) throw new Error(t("accountRequired"));
+    if (!authRefreshPromise) {
+      authRefreshPromise = authRequest("token?grant_type=refresh_token", {
+        refresh_token: currentAuth.refresh_token
+      }).then(saveAuthSession).finally(() => { authRefreshPromise = null; });
+    }
+    await authRefreshPromise;
+  }
+
+  async function getAccessToken() {
+    if (!currentAuth || !currentAuth.access_token) throw new Error(t("accountRequired"));
+    if (!currentAuth.expires_at || currentAuth.expires_at <= Math.floor(Date.now() / 1000) + 60) {
+      await refreshAuthSession();
+    }
+    return currentAuth.access_token;
+  }
+
+  async function familyApi(action, data) {
+    if (!supabaseReady) throw new Error("Supabase is not configured in supabase-config.js.");
+    const accessToken = await getAccessToken();
+    const response = await fetch(`${supabaseUrl}/functions/v1/family-api`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": supabaseConfig.anonKey,
+        "Authorization": `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ action, ...(data || {}) })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || `Family service request failed (${response.status}).`);
     return result;
+  }
+
+  function renderMembers() {
+    const now = Date.now();
+    const activeMembers = cloudMembers.filter((member) =>
+      member.last_seen_at && now - new Date(member.last_seen_at).getTime() < dormantAfterMs
+    );
+    const dormantMembers = cloudMembers.length - activeMembers.length;
+    document.querySelector("#member-counts").innerHTML = `
+      <span class="member-count active-count">${escapeHtml(t("activeMembers"))}: ${activeMembers.length}</span>
+      <span class="member-count dormant-count">${escapeHtml(t("dormantMembers"))}: ${dormantMembers}</span>`;
+    document.querySelector("#member-list").innerHTML = cloudMembers.length ? cloudMembers.map((member) => {
+      const active = member.last_seen_at && now - new Date(member.last_seen_at).getTime() < dormantAfterMs;
+      const status = active ? t("activeMembers") : t("dormantMembers");
+      const role = member.role === "owner" ? t("roleSuperuser") : t("roleMember");
+      const lastSeen = member.last_seen_at ? formatDate(member.last_seen_at) : t("neverSeen");
+      return `<article class="member-row">
+        <div class="member-main"><strong>${escapeHtml(member.email)}</strong><small>${escapeHtml(role)}</small></div>
+        <div class="member-activity"><span class="member-status ${active ? "is-active" : "is-dormant"}">${escapeHtml(status)}</span><small>${escapeHtml(t("lastSeen"))}: ${escapeHtml(lastSeen)}</small></div>
+      </article>`;
+    }).join("") : `<p class="tool-note">${escapeHtml(t("memberEmpty"))}</p>`;
+  }
+
+  async function refreshAdminMembers() {
+    if (!currentMember || currentMember.role !== "owner") return;
+    try {
+      const result = await familyApi("admin_users_list");
+      cloudMembers = result.members;
+      renderMembers();
+    } catch (error) {
+      showStatus(error.message || t("saveError"), true);
+    }
+  }
+
+  async function recordActivity() {
+    if (!supabaseReady || !currentAuth || document.visibilityState === "hidden") return;
+    try {
+      const result = await familyApi("activity_ping");
+      currentMember = result.member;
+      if (currentMember.role === "owner") await refreshAdminMembers();
+    } catch (error) {
+      if (error.message !== lastCloudError) showStatus(error.message, true);
+      lastCloudError = error.message;
+    }
   }
 
   function setChatConnection(connected) {
@@ -277,6 +442,13 @@
     document.querySelectorAll("[data-i18n]").forEach((element) => {
       element.textContent = t(element.dataset.i18n);
     });
+    document.querySelector("#access-subtitle").textContent = t(supabaseReady ? "accessSubtitle" : "localAccessSubtitle");
+    document.querySelector(".access-warning").textContent = t(supabaseReady ? "cloudAccessWarning" : "accessWarning");
+    accessCloudFields.hidden = !supabaseReady;
+    accessLocalFields.hidden = supabaseReady;
+    document.querySelector("#access-email").required = supabaseReady;
+    document.querySelector("#access-password").required = supabaseReady;
+    document.querySelector("#access-code").required = !supabaseReady;
     languageToggle.textContent = language === "en" ? "Kiswahili" : "English";
     accessLanguageToggle.textContent = language === "en" ? "Kiswahili" : "English";
     languageToggle.setAttribute("aria-label", language === "en" ? "Badilisha lugha" : "Change language");
@@ -301,6 +473,7 @@
       ? (language === "en" ? " EDIT DETAILS" : " HARIRI")
       : " 1 OF 1";
     setChatConnection(supabaseReady && cloudChat !== null);
+    if (cloudMembers.length) renderMembers();
     if (currentProfile && !dashboardScreen.hidden) renderDashboard(currentProfile);
   }
 
@@ -541,6 +714,15 @@
   function bootApp() {
     appShell.hidden = false;
     accessScreen.hidden = true;
+    accountEmail.textContent = currentAuth && currentAuth.user ? currentAuth.user.email : "";
+    accountEmail.hidden = !supabaseReady || !currentAuth;
+    signOutButton.hidden = !supabaseReady || !currentAuth;
+    adminPanel.hidden = !currentMember || currentMember.role !== "owner";
+    if (currentMember && currentMember.role === "owner") {
+      refreshAdminMembers();
+    } else {
+      cloudMembers = [];
+    }
     const profile = readProfile();
     if (profile) {
       editingProfile = false;
@@ -559,6 +741,7 @@
       setChatConnection(false);
       syncCloudData();
       if (!cloudSyncTimer) cloudSyncTimer = window.setInterval(syncCloudData, 15000);
+      if (!memberActivityTimer) memberActivityTimer = window.setInterval(recordActivity, 5 * 60 * 1000);
     } else {
       setChatConnection(false);
     }
@@ -601,22 +784,56 @@
 
   accessForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const passcode = accessForm.elements.passcode.value;
     try {
       if (supabaseReady) {
-        await familyApi("verify", {}, passcode);
-      } else if (passcode !== "2026") {
-        throw new Error(t("accessError"));
+        const action = event.submitter && event.submitter.dataset.authAction;
+        const isSignUp = action === "sign_up";
+        const email = accessForm.elements.email.value.trim().toLowerCase();
+        const password = accessForm.elements.password.value;
+        const result = await authRequest(
+          isSignUp ? "signup" : "token?grant_type=password",
+          { email, password }
+        );
+        if (!result.access_token || !result.user) {
+          accessError.textContent = t("accountCreated");
+          accessError.hidden = false;
+          return;
+        }
+        saveAuthSession(result);
+        const account = await familyApi("account_profile");
+        currentMember = account.member;
+        if (currentMember.role === "owner") migrateOwnerLocalData();
+      } else {
+        const passcode = accessForm.elements.passcode.value;
+        if (passcode !== "2026") throw new Error(t("accessError"));
+        sessionStorage.setItem(keys.unlocked, passcode);
       }
-      sessionStorage.setItem(keys.unlocked, passcode);
     } catch (error) {
-      accessError.textContent = error.message || t("accessError");
+      accessError.textContent = error.message || t("signInError");
       accessError.hidden = false;
-      accessForm.elements.passcode.select();
+      const failedField = supabaseReady ? accessForm.elements.password : accessForm.elements.passcode;
+      failedField.select();
       return;
     }
     accessError.hidden = true;
     bootApp();
+  });
+
+  signOutButton.addEventListener("click", () => {
+    clearAuthSession();
+    if (cloudSyncTimer) window.clearInterval(cloudSyncTimer);
+    if (memberActivityTimer) window.clearInterval(memberActivityTimer);
+    cloudSyncTimer = null;
+    memberActivityTimer = null;
+    appShell.hidden = true;
+    accessScreen.hidden = false;
+    accessForm.reset();
+    accessError.hidden = true;
+    adminPanel.hidden = true;
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") recordActivity();
   });
 
   document.querySelector("#chat-form").addEventListener("submit", async (event) => {
@@ -866,23 +1083,32 @@
     if (!copy.sw[key]) throw new Error(`Missing Kiswahili translation for ${key}`);
   });
 
-  applyLanguage();
   try {
-    const savedPasscode = sessionStorage.getItem(keys.unlocked);
-    if (savedPasscode) {
-      if (supabaseReady) {
-        familyApi("verify", {}, savedPasscode).then(bootApp).catch((error) => {
-          sessionStorage.removeItem(keys.unlocked);
-          appShell.hidden = true;
-          accessScreen.hidden = false;
-          accessError.textContent = error.message || t("accessError");
-          accessError.hidden = false;
-        });
-      } else {
-        bootApp();
-      }
-    }
+    if (supabaseReady) restoreAuthSession();
   } catch (error) {
     accessScreen.hidden = false;
+  }
+  applyLanguage();
+  if (supabaseReady && currentAuth) {
+    (async () => {
+      try {
+        const account = await familyApi("account_profile");
+        currentMember = account.member;
+        if (currentMember.role === "owner") migrateOwnerLocalData();
+        bootApp();
+      } catch (error) {
+        clearAuthSession();
+        appShell.hidden = true;
+        accessScreen.hidden = false;
+        accessError.textContent = error.message || t("signInError");
+        accessError.hidden = false;
+      }
+    })();
+  } else if (!supabaseReady) {
+    try {
+      if (sessionStorage.getItem(keys.unlocked)) bootApp();
+    } catch (error) {
+      accessScreen.hidden = false;
+    }
   }
 })();

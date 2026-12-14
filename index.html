@@ -20,12 +20,22 @@
         <button class="language-button access-language" id="access-language-toggle" type="button">Kiswahili</button>
         <span class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="familyAccess">FAMILY ACCESS</span></span>
         <h1 id="access-title" data-i18n="accessTitle">Welcome to your family space</h1>
-        <p data-i18n="accessSubtitle">Enter your family passcode to continue.</p>
+        <p id="access-subtitle" data-i18n="accessSubtitle">Sign in to your family account.</p>
         <form id="access-form">
-          <label for="access-code" data-i18n="accessLabel">Family passcode</label>
-          <input id="access-code" name="passcode" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required>
+          <div id="access-cloud-fields" hidden>
+            <label for="access-email" data-i18n="accountEmail">Email address</label>
+            <input id="access-email" name="email" type="email" autocomplete="username" maxlength="254">
+            <label for="access-password" data-i18n="accountPassword">Password</label>
+            <input id="access-password" name="password" type="password" autocomplete="current-password" minlength="8">
+            <button class="primary-button" id="sign-in-button" type="submit" data-auth-action="sign_in"><span data-i18n="signIn">Sign in</span> <span aria-hidden="true">→</span></button>
+            <button class="secondary-button account-create-button" id="sign-up-button" type="submit" data-auth-action="sign_up" data-i18n="createAccount">Create account</button>
+          </div>
+          <div id="access-local-fields">
+            <label for="access-code" data-i18n="accessLabel">Family passcode</label>
+            <input id="access-code" name="passcode" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4">
+            <button class="primary-button" type="submit"><span data-i18n="accessContinue">Continue</span> <span aria-hidden="true">→</span></button>
+          </div>
           <p class="form-error" id="access-error" role="alert" data-i18n="accessError" hidden>That passcode doesn’t match. Please try again.</p>
-          <button class="primary-button" type="submit"><span data-i18n="accessContinue">Continue</span> <span aria-hidden="true">→</span></button>
         </form>
         <p class="access-warning" data-i18n="accessWarning">This shared passcode is only a basic entry screen. It does not securely protect information on a public website.</p>
       </div>
@@ -44,6 +54,8 @@
         <div class="topbar-right">
           <button class="language-button" id="language-toggle" type="button" aria-label="Change language">Kiswahili</button>
           <span class="privacy-indicator"><span class="privacy-dot"></span> <span id="privacy-state" data-i18n="privateLocal">Private on this device</span></span>
+          <span class="account-email" id="account-email" hidden></span>
+          <button class="text-button" id="sign-out-button" type="button" data-i18n="signOut" hidden>Sign out</button>
           <button class="text-button" id="start-over-button" type="button" hidden>Start over</button>
         </div>
       </header>
@@ -253,6 +265,16 @@
             </section>
           </div>
           <p class="storage-footnote"><span aria-hidden="true">◈</span> <span data-i18n="localOnlyFootnote">Saved only on this device. Cross-device sharing and SMS delivery need backend setup.</span></p>
+        </section>
+
+        <section class="details-card admin-panel" id="admin-panel" aria-labelledby="admin-title" hidden>
+          <div class="tool-heading">
+            <div><span class="section-kicker" data-i18n="ownerConsole">OWNER CONSOLE</span><h2 id="admin-title" data-i18n="manageMembers">Family member accounts</h2></div>
+            <span class="message-status" data-i18n="ownerBadge">Superuser · Owner</span>
+          </div>
+          <p class="tool-note" data-i18n="memberStatusNote">Members are active if they’ve used FamilyLink within the past 14 days; otherwise they’re dormant.</p>
+          <div class="member-counts" id="member-counts" aria-live="polite"></div>
+          <div class="member-list" id="member-list" aria-live="polite"></div>
         </section>
       </main>
       <footer class="site-footer">
